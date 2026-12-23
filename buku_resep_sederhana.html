@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Resep | Dakara Coffee and Tea</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+
+:root {
+  --bg: #3f0a15;
+  --paper: #fdf8ee;
+  --ink: #3b0b15;
+  --soft: #7d5a5f;
+  --gold: #d9b45a;
+  --accent: #8a1830;
+  --cream: #f3e3c6;
+  --display: 'Fraunces', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #741629 0, var(--bg) 65%) var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 'Bricolage Grotesque', sans-serif;
+}
+
+.wrap { width: min(1080px, 100%); margin: auto; padding: 44px 20px; }
+
+/* Judul */
+header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 24px;
+  border-bottom: 3px double rgba(217,180,90,.6);
+}
+h1 {
+  margin: 0;
+  font: 700 clamp(2.6rem, 8vw, 4.4rem)/1.05 var(--display);
+  color: #f2d588;
+}
+header p { margin: 10px 0 0; color: var(--cream); }
+
+/* Pencarian dan kategori */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+input, button { font: inherit; min-height: 44px; }
+input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+}
+button { cursor: pointer; transition: background .2s, color .2s; }
+.toolbar button {
+  padding: 8px 20px;
+  border: 1px solid rgba(217,180,90,.6);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--cream);
+}
+.toolbar button:hover { background: rgba(217,180,90,.18); }
+.toolbar button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+input:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Tata letak */
+.book {
+  display: grid;
+  grid-template-columns: 260px minmax(0,1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* Daftar menu */
+nav {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  align-content: start;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(0,0,0,.22);
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+nav button {
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(217,180,90,.18);
+  background: transparent;
+  color: var(--cream);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
+nav button:hover { background: rgba(217,180,90,.14); }
+nav button[aria-pressed="true"] {
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Kartu resep */
+article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 30px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 24px 50px rgba(0,0,0,.35);
+}
+.photo {
+  order: -1;
+  aspect-ratio: 16 / 9;
+  margin: -30px -30px 24px;
+  overflow: hidden;
+  border-bottom: 4px solid var(--gold);
+  background: #eadfcf;
+}
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo.empty { display: grid; place-items: center; }
+h2 { margin: 0; font: 700 clamp(1.7rem, 4vw, 2.4rem)/1.2 var(--display); }
+.category { margin: 6px 0 8px; color: var(--soft); }
+h3 { margin: 20px 0 8px; font: 600 1.2rem var(--display); color: var(--accent); }
+.description { max-width: 65ch; margin: 0; white-space: pre-line; }
+h3:first-of-type + .description {
+  max-width: none;
+  padding: 14px 18px;
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  background: #f7ecd4;
+  font-weight: 500;
+}
+.empty { padding: 20px 0; color: var(--soft); text-align: center; }
+footer { margin-top: 30px; text-align: center; color: var(--cream); font-size: 12px; }
+
+@media (max-width: 650px) {
+  .wrap { padding: 28px 14px; }
+  .book { grid-template-columns: 1fr; }
+  .toolbar input { flex-basis: 100%; }
+  nav { position: static; max-height: 250px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  article { padding: 20px; }
+  .photo { margin: -20px -20px 18px; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 380px) { nav { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<header>
+  <h1>Buku Resep</h1>
+  <p>Dakara Coffee and Tea — Daftar komposisi dan cara penyajian.</p>
+</header>
+
+<section class="toolbar" aria-label="Pencarian dan kategori">
+  <input id="search" type="search" placeholder="Cari menu..." aria-label="Cari menu">
+  <button data-category="" aria-pressed="true">Semua</button>
+  <button data-category="Kopi" aria-pressed="false">Kopi</button>
+  <button data-category="Non-kopi" aria-pressed="false">Non-kopi</button>
+  <button data-category="Makanan" aria-pressed="false">Makanan</button>
+</section>
+
+<section class="book">
+  <nav id="menu-list" aria-label="Daftar menu"></nav>
+  <article id="recipe" aria-live="polite"></article>
+</section>
+
+<footer>Dakara Coffee and Tea · Buku Resep Internal</footer>
+
+</main>
+
+<script>
+const recipes = [
+
+{
+name:'Americano', category:'Kopi',
+composition:'Double Ristretto dan air.',
+method:'Tuangkan double ristretto ke dalam gelas, kemudian tambahkan air dan es sesuai penyajian.',
+image:'https://delifru.co.id/wp-content/uploads/2025/01/cold-brew-americano-1024x587.jpeg'
+},
+{
+name:'Honey Americano', category:'Kopi',
+composition:'Double Ristretto, madu 20 ml, dan air.',
+method:'Tuangkan double ristretto dan madu ke dalam gelas. Tambahkan air dan es sesuai penyajian.',
+image:'https://delifru.co.id/wp-content/uploads/2025/01/cold-brew-americano-1024x587.jpeg'
+},
+{
+name:'Coffee Lemonade', category:'Kopi',
+composition:'Double Ristretto, lemon 15 ml, dan air.',
+method:'Campurkan double ristretto dan lemon. Tambahkan air serta es batu.',
+image:'https://www.lifeslittlesweets.com/wp-content/uploads/2018/08/cropped-Coffee-Lemonade-www.lifeslittlesweets.com-680x1020-1.jpg'
+},
+{
+name:'Long Black', category:'Kopi',
+composition:'Lungo dan air.',
+method:'Siapkan air dan es batu untuk penyajian dingin. Panjangkan ekstraksi kopi sesuai penyajian.',
+image:'https://delifru.co.id/wp-content/uploads/2025/01/cold-brew-americano-1024x587.jpeg'
+},
+{
+name:'Coffee Latte', category:'Kopi',
+composition:'Single Espresso 17 ml dan fresh milk.',
+method:'Tuangkan espresso, kemudian tambahkan fresh milk yang sudah di-steam.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Hazelnut Latte', category:'Kopi',
+composition:'Single Espresso 17 ml, Hazelnut 17 ml, dan fresh milk.',
+method:'Tuangkan espresso dan Hazelnut ke dalam gelas. Tambahkan fresh milk yang sudah di-steam.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Vanilla Latte', category:'Kopi',
+composition:'Single Espresso 17 ml, Vanilla 17 ml, dan fresh milk.',
+method:'Tuangkan espresso dan Vanilla, kemudian tambahkan fresh milk.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Cinnamon Latte', category:'Kopi',
+composition:'Single Espresso 17 ml, Cinnamon 17 ml, Creamer 10 g, dan fresh milk.',
+method:'Tuangkan espresso, Cinnamon, dan Creamer. Tambahkan fresh milk.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Caramel Latte', category:'Kopi',
+composition:'Single Espresso 17 ml, Caramel 17 ml, dan fresh milk.',
+method:'Tuangkan espresso dan Caramel, kemudian tambahkan fresh milk.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Caramel Popcorn Latte', category:'Kopi',
+composition:'Single Espresso 17 ml, Caramel 10 ml, Butterscotch 7 ml, dan fresh milk.',
+method:'Campurkan espresso, Caramel, dan Butterscotch. Tambahkan fresh milk. Berikan garnish saus Caramel dan popcorn.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb6QdGoEy9LodVsyI7UN2nkVGRjL9Vm3CMuEmWimZ-UeoTIXgoc3ZztwrJkhTW-H2UH_BenvaTmNQGubFHibIPRBbpSpidLartr3oOFHbDtbl210yqTrOwq2Ube6hven9A9bsvsUaDAK6Uo=s680-w680-h510-rw'
+},
+{
+name:'Cappuccino', category:'Kopi',
+composition:'Double Ristretto, susu steam, dan foam susu.',
+method:'Tuangkan susu steam ke espresso, kemudian tambahkan foam susu di atasnya.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeO2uOi0Hlw1TDAXY9n3jCF7En6nP7dJIryBm5NDsV-Q&s'
+},
+{
+name:'Sepanjang Masa (Kopi Susu Gula Aren)', category:'Kopi',
+composition:'Gula aren 10 g, Creamer 20 g, espresso double shot, susu, dan es batu.',
+method:'Masukkan gula aren dan Creamer. Aduk bersama espresso panas, kemudian tambahkan es batu dan susu.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb4_oEF7ntwTe3MVLwYDN6SJxvmqRRJmiZ9OF6NbMehTWxJu5YldLD2kwvdYOrZBbtyBGzcOk-Ds2vks1BbMmPkzOBgS9JkP48YoJ3ssUN1wq_InHE6_Q6fVoGy12BpV6VJ6-JwI=s680-w680-h510-rw'
+},
+{
+name:'Matcha Latte', category:'Non-kopi',
+composition:'Bubuk Matcha 15 g, Creamer 15 g, dan susu.',
+method:'Larutkan Matcha dan Creamer dengan air hangat, kemudian tuangkan susu.',
+image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Umami Latte', category:'Kopi',
+composition:'Single Espresso, Butterscotch 17 ml, susu, dan foam.',
+method:'Tambahkan espresso ke Butterscotch. Tuangkan susu dan foam. Berikan garnish gula aren dan Caramel.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb4mJq_pMHcRfxm_41nT9RigiRAkpZciHFK6g5MNilIh1nQzimd0E1G_t1jddW2LXl6eqc8ZGMcpw5R1tP9j9CVw4K16z1Y1dlmqvgVC4Hjg688ibQsU7a2EdydMZ-I8--9PSOo=s680-w680-h510-rw'
+},
+{
+name:'Icefinity', category:'Kopi',
+composition:'Single Espresso, Butterscotch 17 ml, Rum 3 ml, Creamer 15 ml, dan susu.',
+method:'Campurkan Butterscotch dan Creamer dengan espresso. Aduk, tuangkan susu dan es batu, kemudian tuangkan Rum di atasnya.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb77HQNwCx_EVfzKCDkxzLN3kQ089sbmRCy0E12v6tVBIQIIrBLulyFkOMiUnTzikYIXeCXeImfAI6szjw5kHQDa6lf8f-ua5X9nurbzkofJRMPvGizFac892WP6DyQXUS8d6fkpPw=s680-w680-h510-rw'
+},
+{
+name:'Kopi Muda-Mudi', category:'Kopi',
+composition:'Single Espresso 17 ml, SKM 15 ml, Vanilla 15 ml, dan fresh milk.',
+method:'Tuangkan espresso, SKM, dan Vanilla. Aduk, kemudian tambahkan fresh milk.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Affogato', category:'Kopi',
+composition:'Es krim dan Espresso.',
+method:'Masukkan es krim ke dalam gelas. Sajikan espresso secara terpisah menggunakan gelas takar.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb4-LnIGpIC31SwjDH4Z45EIgse00yr5esoQn_jawKyRvH-J4YmnzIcvbu4ydCp4UsWUYMCx1WIyw2E-pBrasKWLNULl12xm3f87K9eOFUsV9uDgBSFCGhHCZ9XQp7qYtAS3uDSwzwGiN4c=s680-w680-h510-rw'
+},
+{
+name:'The Fruity Black', category:'Kopi',
+composition:'Double Ristretto, Yuzu 20 ml, dan Berries 5 ml. Jika menggunakan Berries, sesuaikan takaran.',
+method:'Shaker Double Ristretto bersama Yuzu, Berries, es batu, dan air.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjltoqQ6zWH8GsmHWzE9WzbAiwUpVbqBIds08OFSFCFiV9WcRcAmNEapC0&s=10'
+},
+{
+name:'Picollo', category:'Kopi',
+composition:'Double Ristretto dan susu dengan perbandingan 1:1.',
+method:'Campurkan Double Ristretto dengan susu.',
+image:'https://balancejournal.co/images/responsive/piccolo-coffee-hero-2abe1e9ae5f2f9ca-1200w.webp'
+},
+{
+name:'Vietnam Drip', category:'Kopi',
+composition:'SKM 22 ml, bubuk kopi Robusta 15 g, dan air 250 ml.',
+method:'Masukkan SKM ke dalam gelas. Tuangkan bubuk kopi ke dripper, kemudian seduh dengan air panas 250 ml.',
+image:'https://deltacoffee.co.id/wp-content/uploads/2023/03/Kopitiam-Vietnam-Drip.jpg'
+},
+{
+name:'Ice Chocolate', category:'Non-kopi',
+composition:'Cokelat Prepree (cokelat + 3 g Van Houten) dan susu.',
+method:'Aduk Cokelat Prepree dengan air panas, kemudian tambahkan susu dan foam.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcY65GjwAtGqIHRhNuhl9cM5PqAjLURxZyrYDUkE_trNa8dnz4AJIu0uQ&s=10'
+},
+{
+name:'Milk Tea', category:'Non-kopi',
+composition:'SKM 15 ml, Evaporasi 20 ml, Fresh Milk 50 ml, dan Tea Base 80 ml.',
+method:'Campurkan seluruh bahan hingga merata.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSB3NmyID8V1bMJQ1xM2yt7RVEVivt0jmGH6ytALl7ihbxNmt4kjomzkEs&s=10'
+},
+{
+name:'Green Apple Tea', category:'Non-kopi',
+composition:'Tea Base dan Green Apple 20 ml.',
+method:'Campurkan Green Apple dengan Tea Base, kemudian tambahkan es batu.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQz7NkhTjB9uGShYqsz8xLJCkslq-iLjm5pAaLrAL8bTA&s=10'
+},
+{
+name:'Honey Lemon Tea', category:'Non-kopi',
+composition:'Tea Base, Lemon 15 ml, dan madu 20 ml.',
+method:'Campurkan Tea Base, lemon, dan madu. Sajikan dengan es batu.',
+image:'https://www.tasteofhome.com/wp-content/uploads/2018/01/Lemon-Spiced-Tea_EXPS_HCA19_49476_B06_22_3b.jpg'
+},
+{
+name:'Cokelat Milkshake', category:'Non-kopi',
+composition:'Base Cokelat, susu, dan es krim 1 scoop.',
+method:'Shake Base Cokelat bersama es batu dan susu. Tuangkan ke gelas dan tambahkan topping es krim.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTREzp8b2eOR3yz8cq2Jc7mTOwGM9dWxZHdJwJLqIgfbg&s=10'
+},
+{
+name:'Strawberry Milkshake', category:'Non-kopi',
+composition:'Sirup Strawberry 20 ml, susu, dan es krim 1 scoop.',
+method:'Campurkan sirup Strawberry, es batu, dan susu. Tuangkan ke gelas, tambahkan es krim dan taburan sprinkle.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb5BMDlG7dmTFCmxQj2VH847M9YAqsKvVfR9-W4dQn4ryd1nDtH1jJbUXsideeBirXmlWvQgtOANZmawaIGjzTc-6PJI-cz6mGwtCuKcsNSDTW7-mphDbt7htj1pezO2G4uni8a4=s680-w680-h510-rw'
+},
+{
+name:'Vanilla Milkshake', category:'Non-kopi',
+composition:'Sirup Vanilla 20 ml, susu, dan es krim 1 scoop.',
+method:'Campurkan sirup Vanilla, es batu, dan susu. Tuangkan ke gelas, tambahkan es krim dan sprinkle.',
+image:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb61WoasWm98pXt_reGCp8F86OJTh3B4vl23dBguvmqKVBxIiW1TY4671wZZTYqI2aJXjpdDpYF4Ly7yLXm9hUQ0y2bhacGDUXtvSt7rihk0C93wB5F5TL1kVySkKwvPuIszBUg0Ng=s680-w680-h510-rw'
+},
+{
+name:'Vanilla Milkway', category:'Non-kopi',
+composition:'Sirup Vanilla 20 ml, susu, dan foam.',
+method:'Campurkan sirup Vanilla, es batu, dan susu. Tuangkan ke gelas.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+{
+name:'Strawberry Milkway', category:'Non-kopi',
+composition:'Sirup Strawberry 20 ml, susu, dan foam.',
+method:'Campurkan sirup Strawberry, es batu, dan susu. Tuangkan ke gelas, kemudian tambahkan foam.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+{
+name:'Hazelnut Milkway', category:'Non-kopi',
+composition:'Sirup Hazelnut 20 ml, susu, dan foam.',
+method:'Campurkan sirup Hazelnut, es batu, dan susu. Tuangkan ke gelas, kemudian tambahkan foam.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+{
+name:'Chocolate Milkway', category:'Non-kopi',
+composition:'Chocolate Base, susu, dan foam.',
+method:'Campurkan Chocolate Base, es batu, dan susu. Tuangkan ke gelas, kemudian tambahkan foam.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+
+{
+name:'Summer Grapple', category:'Non-kopi',
+composition:'Sirup Green Apple 17 g, Lemon 15 g, es batu, kiwi, apel hijau, dan soda.',
+method:'Masukkan sirup Green Apple dan lemon ke dalam gelas. Tambahkan es batu, kiwi yang sudah dipotong-potong, serta apel hijau potong di samping gelas. Tambahkan soda hingga penuh. Gunakan potongan apel hijau sebagai garnish bagian atas.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+{
+name:'Frozz Lychee Mint', category:'Non-kopi',
+composition:'Sirup Mint 5 g, sirup Lychee 15 g, Lemon 15 g, es batu, soda, buah leci 2 buah, dan lemon kering.',
+method:'Masukkan sirup Mint, sirup Lychee, dan lemon ke dalam gelas. Tambahkan es batu dan soda hingga penuh. Berikan garnish 2 buah leci dan 3 irisan lemon kering.',
+image:'https://www.tasteofhome.com/wp-content/uploads/2018/01/Lemon-Spiced-Tea_EXPS_HCA19_49476_B06_22_3b.jpg'
+},
+{
+name:'Lychee Lemonade', category:'Non-kopi',
+composition:'Sirup Lychee 17 g, Lemon 15 g, es batu, Tea Bali setengah gelas, dan soda.',
+method:'Masukkan sirup Lychee dan lemon ke dalam gelas. Tambahkan es batu dan Tea Bali hingga setengah gelas. Tambahkan soda hingga penuh. Berikan garnish 2 buah leci dan lemon kering.',
+image:'https://www.tasteofhome.com/wp-content/uploads/2018/01/Lemon-Spiced-Tea_EXPS_HCA19_49476_B06_22_3b.jpg'
+},
+{
+name:'Jezzy Berry', category:'Non-kopi',
+composition:'Buah Strawberry cincang, sirup Strawberry 20 g, setengah jeruk nipis, es batu, dan soda.',
+method:'Potong Strawberry menjadi bagian kecil. Masukkan Strawberry, sirup Strawberry, dan jeruk nipis ke dalam gelas. Tambahkan es batu dan soda hingga penuh. Berikan garnish Strawberry.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5BMDlG7dmTFCmxQj2VH847M9YAqsKvVfR9-W4dQn4ryd1nDtH1jJbUXsideeBirXmlWvQgtOANZmawaIGjzTc-6PJI-cz6mGwtCuKcsNSDTW7-mphDbt7htj1pezO2G4uni8a4=s680-w680-h510-rw'
+},
+{
+name:'Heaven Garden', category:'Non-kopi',
+composition:'Sirup Osmanthus 20 g, Kyuri 3 slice, Lemon 15 g, es batu, dan soda.',
+method:'Masukkan 2 slice Kyuri ke dalam gelas. Tambahkan sirup Osmanthus, lemon, dan es batu. Tuangkan soda hingga penuh. Gunakan 1 slice Kyuri sebagai garnish.',
+image:'https://lh3.googleusercontent.com/gps-c-s/ALf8eb5EICeZ0WjaJpgwlSh1YS1NLR4vl72ZVwAZpHr1EiAAXhXoLcUekdaVmmLK6w9FJHd8Gl_X9nXnAfdLS59i6T2nTORw4SXON0h9_oCmX0xrG5r-p9ahKWKpAyDmCqwDLLVBNiP93uRWPIxV=s680-w680-h510-rw'
+},
+{
+name:'Belgian Coklat Coffee', category:'Kopi',
+composition:'Choco Belgian 5 g, Choco Delfi 15 g, Double Ristretto, es batu, dan susu. Gula tambahan 4 g bersifat opsional.',
+method:'Campurkan Choco Belgian dan Choco Delfi dengan Double Ristretto. Tambahkan gula 4 g jika ingin rasa lebih manis. Masukkan es batu, kemudian tambahkan susu hingga penuh.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcY65GjwAtGqIHRhNuhl9cM5PqAjLURxZyrYDUkE_trNa8dnz4AJIu0uQ&s=10'
+},
+{
+name:'Coklat Hazelnut Coffee', category:'Kopi',
+composition:'Choco Delfi 15 g, sirup Hazelnut 13 g, Single Espresso, es batu, susu, dan foam.',
+method:'Campurkan Choco Delfi dan sirup Hazelnut dengan Single Espresso. Tambahkan es batu dan susu hingga penuh, kemudian berikan foam.',
+image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85'
+},
+{
+name:'Blackforest', category:'Kopi',
+composition:'Base Cokelat, Dark Chocolate 2 g, Rum 1,5 ml, dan Double Ristretto.',
+method:'Campurkan Base Cokelat dan Dark Chocolate. Tambahkan Rum 1,5 ml dan Double Ristretto. Takaran serta bahan lainnya belum dicantumkan.',
+image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTREzp8b2eOR3yz8cq2Jc7mTOwGM9dWxZHdJwJLqIgfbg&s=10'
+},
+
+{
+name:'COOMING SOON', category:'Makanan',
+composition:'AKAN SEGERA DATANG.',
+method:'SABAR YA DEVELOPERNYA CAPE, BUTUH ISTIRAHAT DULU',
+image:'https://img.magnific.com/vektor-gratis/template-promo-segera-hadir-abstrak-dengan-efek-sapuan-kuas_1017-53237.jpg?semt=ais_hybrid&w=740&q=80'
+}
+
+];
+
+const list = document.getElementById('menu-list');
+const view = document.getElementById('recipe');
+const search = document.getElementById('search');
+
+let activeCategory = '';
+let selectedRecipe = recipes[0];
+
+function render() {
+  const keyword = search.value.trim().toLowerCase();
+
+  const filtered = recipes.filter(recipe => {
+    const matchesCategory = !activeCategory || recipe.category === activeCategory;
+    const matchesSearch = `${recipe.name} ${recipe.composition} ${recipe.method}`.toLowerCase().includes(keyword);
+    return matchesCategory && matchesSearch;
+  });
+
+  list.replaceChildren();
+
+  filtered.forEach(recipe => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = recipe.name;
+    button.setAttribute('aria-pressed', String(recipe === selectedRecipe));
+
+    button.addEventListener('click', () => {
+      selectedRecipe = recipe;
+      render();
+    });
+
+    list.appendChild(button);
+  });
+
+  if (!filtered.includes(selectedRecipe)) {
+    selectedRecipe = filtered[0] || null;
+  }
+
+  if (!selectedRecipe) {
+    view.innerHTML = '<p class="empty">Menu tidak ditemukan.</p>';
+    return;
+  }
+
+  view.replaceChildren();
+
+  const title = document.createElement('h2');
+  title.textContent = selectedRecipe.name;
+  view.appendChild(title);
+
+  const category = document.createElement('p');
+  category.className = 'category';
+  category.textContent = selectedRecipe.category;
+  view.appendChild(category);
+
+  const photo = document.createElement('div');
+  photo.className = 'photo';
+
+  const image = document.createElement('img');
+  image.src = selectedRecipe.image;
+  image.alt = `Foto ${selectedRecipe.name}`;
+  image.loading = 'lazy';
+
+  image.onerror = () => {
+    photo.replaceChildren();
+    photo.classList.add('empty');
+    photo.textContent = 'Foto tidak dapat dimuat.';
+  };
+
+  photo.appendChild(image);
+  view.appendChild(photo);
+
+  const compositionTitle = document.createElement('h3');
+  compositionTitle.textContent = 'Komposisi';
+  view.appendChild(compositionTitle);
+
+  const composition = document.createElement('p');
+  composition.className = 'description';
+  composition.textContent = selectedRecipe.composition || 'Komposisi belum dicantumkan.';
+  view.appendChild(composition);
+
+  const methodTitle = document.createElement('h3');
+  methodTitle.textContent = 'Cara Membuat';
+  view.appendChild(methodTitle);
+
+  const method = document.createElement('p');
+  method.className = 'description';
+  method.textContent = selectedRecipe.method || 'Cara membuat belum dicantumkan.';
+  view.appendChild(method);
+}
+
+document.querySelectorAll('[data-category]').forEach(button => {
+  button.addEventListener('click', () => {
+    activeCategory = button.dataset.category;
+
+    document.querySelectorAll('[data-category]').forEach(item => {
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+
+    selectedRecipe = null;
+    render();
+  });
+});
+
+search.addEventListener('input', () => {
+  selectedRecipe = null;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
